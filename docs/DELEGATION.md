@@ -106,3 +106,41 @@ Prices unchanged: assessment $750 credited, founding pilot $3,500 plus hardware 
 - A compromised employee device defeats client-side protections. Device hygiene is part of onboarding.
 - Level 4 inside bounds still makes mistakes inside those bounds. Bounds must be narrow, reversible, and reviewed from the log.
 - Regulated predicates and health content stay gated after hardening and legal review.
+
+## Portfolio alignment, 2026-12-17
+
+The same dial, levels 0 to 4 with the same plain names, applies
+across the whole portfolio: Front Door Rescue content fixes,
+Paper-to-Decision Batch extraction, Inbox and Approval Sprint
+drafts, After-Call Cards, and the Extra Hands Operator Desk core.
+A front door engagement starts low, usually level 1 prepare or
+level 2 draft, and only the person whose work it is can raise their
+own dial. Astral Desk holds the approval queue, consent receipts,
+and audit record that make the dial enforceable rather than
+decorative. Public proof, the Extra Hands, Same Team series, Owner
+Office Hours, conformance-as-content, and the status board, reports
+team-level results only: hours returned, response time, backlog,
+and error rate.
+
+## Redesign, smarter than a dial, 2026-12-17
+
+The dial is now enforcement vocabulary underneath, not the interface.
+Employee control is profiles like themes, workspaces for context,
+planes for consequence (Stop, Look, Make, Send, Run), context rules
+with a plain-language why trace, one searchable Hands menu, direct
+keys with a cheat sheet, and plain-text layered config with
+employee-owned overrides. Opinionated starter profiles per role,
+personal overrides survive updates, uncertainty only lowers
+delegation, consent caps to Stop, demotion is instant with epoch
+revocation. Full spec:
+~/workspace/your_files/delegation-smarter-than-dial-omarchy-2026-12-17.md
+Synthetic demo: ~/workspace/delegation-smarter-demo/index.html
+
+## Smarter than a dial, 2026-12-17
+
+The dial is now the ceiling, not the whole interface. Convention
+packs give opinionated starting postures per role, context rules
+narrow automatically with plain-language reasons, and work cards
+carry owner, scope, independent review, exact-parameter approval,
+and a hash-chained receipt. See CONVENTIONS.md, services/delegation,
+and demo/index.html. Levels 0 to 4 and narrowest-wins are unchanged.

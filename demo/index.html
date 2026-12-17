@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astral Desk demo / Démonstration Astral Desk</title>
+<style>
+:root{--bg:#0b1020;--card:#151c33;--text:#f2f4ff;--muted:#aab4d6;--accent:#39c2d7;--coral:#ff7a66;--line:#2a3560}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:960px;margin:0 auto;padding:24px}h1{font-size:2rem;margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+button,select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1d2747;color:var(--text);min-height:44px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:#06202a;font-weight:700}.muted{color:var(--muted)}
+kbd{background:#0b1020;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stage{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:2px}
+.stage.on{border-color:var(--accent);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="muted" id="status">Design demo, synthetic data only, last checked 2026-12-17. Not a live product.</p>
+<h1 id="title">Astral Desk: pick a pack, set your ceiling, approve what matters.</h1>
+<p id="core">Your people stay in charge. The machine carries the busywork. Extra hands, same team.</p>
+<div class="row"><button id="lang" type="button">Français</button>
+<label><span id="packLabel">Convention pack</span>
+<select id="pack"><option>solo</option><option selected>front_desk</option><option>dispatcher</option><option>bookkeeper</option><option>clinic_intake</option><option>owner</option></select></label>
+<label><span id="ceilLabel">Your ceiling</span>
+<select id="ceiling"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+
+<section class="card" aria-labelledby="ctxH"><h2 id="ctxH">Context rules, with reasons</h2>
+<p id="ctxOut" aria-live="polite"></p>
+<div class="row">
+<label><input type="checkbox" id="known" checked> <span id="knownL">Known contact</span></label>
+<label><input type="checkbox" id="consent" checked> <span id="consentL">Consent on file</span></label>
+<label><input type="checkbox" id="hours" checked> <span id="hoursL">Within business hours</span></label>
+</div></section>
+
+<section class="card" aria-labelledby="qH"><h2 id="qH">Approval queue</h2>
+<p id="cardOut"></p><p id="stages"></p>
+<div class="row">
+<button class="primary" id="approve" type="button">Approve <kbd>A</kbd></button>
+<button id="edit" type="button">Edit <kbd>E</kbd></button>
+<button id="refuse" type="button">Refuse <kbd>R</kbd></button>
+</div>
+<p class="muted" id="receipt" aria-live="polite"></p></section>
+<p class="muted" id="foot">Server-blind records, consent checked before every send, PQ hybrid ML-DSA-65+Ed25519 fail closed. Team-level reporting only, never individual surveillance.</p>
+</main>
+<script>
+const packs={solo:2,front_desk:2,dispatcher:2,bookkeeper:2,clinic_intake:1,owner:3};
+const names={en:["Hands off","Prepare","Draft","Act with approval","Act within bounds"],
+fr:["Sans intervention","Préparer","Rédiger","Agir avec approbation","Agir dans les limites"]};
+const stages=["assigned","controlled","reviewed","approved","accepted","remembered"];
+let lang="en",stage=2;
+const $=id=>document.getElementById(id);
+function resolve(){
+ let caps=[["pack",packs[$("pack").value]],["person",+$("ceiling").value],["data:workflow",3],["risk:customer_facing",3]];
+ if(!$("known").checked)caps.push(["first_contact",2]);
+ if(!$("hours").checked)caps.push(["outside_hours",2]);
+ if(!$("consent").checked)caps.push(["no_consent",0]);
+ const level=Math.min(...caps.map(c=>c[1]));
+ const why=caps.filter(c=>c[1]===level).map(c=>c[0]).join(", ");
+ $("ctxOut").textContent=(lang==="en"?"Effective level ":"Niveau effectif ")+level+" ("+names[lang][level]+"). "+
+  (lang==="en"?"Narrowed by: ":"Limité par : ")+why+".";
+ $("cardOut").textContent=(lang==="en"?"Work card: appointment reminder, record rec-demo-1, scope reminder:send, level ":"Carte de travail : rappel de rendez-vous, dossier rec-demo-1, portée reminder:send, niveau ")+level+".";
+ $("stages").innerHTML=stages.map((s,i)=>'<span class="stage'+(i<=stage?" on":"")+'">'+s+"</span>").join("");
+}
+function decide(kind){
+ if(kind==="approve"){stage=5;$("receipt").textContent=lang==="en"?"Approved exact parameters, accepted, receipt remembered. Hash-chained, no content, no personal information.":"Paramètres exacts approuvés, acceptés, reçu conservé. Chaîné par hachage, aucun contenu, aucun renseignement personnel.";}
+ else{stage=0;$("receipt").textContent=lang==="en"?"Sent back. Editing voids approval. Refusal is tuning data, never a mark against the employee.":"Retourné. Toute modification annule l'approbation. Un refus sert à régler les limites, jamais à pénaliser la personne.";}
+ resolve();
+}
+$("approve").onclick=()=>decide("approve");$("edit").onclick=()=>decide("edit");$("refuse").onclick=()=>decide("refuse");
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+ if(k==="a")decide("approve");if(k==="e")decide("edit");if(k==="r")decide("refuse");});
+["pack","ceiling","known","consent","hours"].forEach(id=>$(id).addEventListener("change",resolve));
+$("lang").onclick=()=>{lang=lang==="en"?"fr":"en";document.documentElement.lang=lang==="en"?"en-CA":"fr-CA";
+ $("lang").textContent=lang==="en"?"Français":"English";
+ $("title").textContent=lang==="en"?"Astral Desk: pick a pack, set your ceiling, approve what matters.":"Astral Desk : choisissez un profil, fixez votre plafond, approuvez ce qui compte.";
+ $("core").textContent=lang==="en"?"Your people stay in charge. The machine carries the busywork. Extra hands, same team.":"Votre équipe reste aux commandes. La machine porte le travail répétitif. Des mains en plus, la même équipe.";
+ resolve();};
+resolve();
+</script>
+</body>
+</html>
