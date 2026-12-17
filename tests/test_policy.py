@@ -41,3 +41,40 @@ def test_audit_chain():
     assert a.verify()
     a.entries[0]["action"] = "tampered"
     assert not a.verify()
+
+
+def test_pq_hybrid_defaults_fail_closed():
+    import hashlib as _h, hmac as _hm, json as _j
+    assert DEFAULT_SIGNATURE_ALGORITHM == "ML-DSA-65+Ed25519"
+    assert DEFAULT_KEM_ALGORITHM == "ML-KEM-768+X25519"
+    c = verify_token(SECRET, mint_token(SECRET, "holder-123",
+                     ["records:read"], epoch=1), "records:read", 1)
+    assert c["alg"] == "ML-DSA-65+Ed25519"
+    for alg in ("Ed25519", "ES256", "ML-DSA-65", "made-up", None, ""):
+        try:
+            mint_token(SECRET, "holder-123", ["records:read"], epoch=1,
+                       algorithm=alg)
+            assert False, alg
+        except PermissionError:
+            pass
+        # Correctly signed downgrade or missing-alg tokens still deny.
+        claims = {"sub": "holder-123", "scopes": ["records:read"],
+                  "epoch": 1, "iat": 1, "exp": 9999999999,
+                  "predicates": {}}
+        if alg:
+            claims["alg"] = alg
+        body = _j.dumps(claims, sort_keys=True).encode()
+        forged = body.hex() + "." + _hm.new(
+            SECRET, body, _h.sha256).hexdigest()
+        try:
+            verify_token(SECRET, forged, "records:read", 1)
+            assert False, alg
+        except PermissionError:
+            pass
+    for alg in ("X25519", "ML-KEM-768", "made-up", None):
+        try:
+            validate_algorithm("kem", alg, True)
+            assert False, alg
+        except PermissionError:
+            pass
+    assert validate_algorithm("kem", "ML-KEM-768+X25519", True)
