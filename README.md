@@ -22,7 +22,7 @@ the policy, token, consent, and audit shapes with the standard library.
 2. python3 -m pytest tests -q
 3. Read docs/PRODUCT.md (EN-CA and FR-CA), docs/ARCHITECTURE.md,
    docs/ZERO-KNOWLEDGE.md, docs/COMPLIANCE.md, docs/TWENTY-INTEGRATION.md,
-   docs/ASTRAL-KEY-INTEGRATION.md.
+   docs/ASTRAL-KEY-INTEGRATION.md, docs/CONVENTIONS.md, demo/index.html.
 
 Astral Key proliferation: `services/astral_key/` is the shared module,
 copied unchanged into sibling services and differentiated only by
@@ -30,7 +30,14 @@ parameterized configuration. Guardian invites, predicate presentations,
 consent receipts, caller authentication, and scoped agent tokens, with
 no personal information in any artefact and post-quantum hybrid
 algorithm identifiers that fail closed. See
-docs/ASTRAL-KEY-INTEGRATION.md.
+docs/ASTRAL-KEY-INTEGRATION.md, docs/CONVENTIONS.md, demo/index.html.
+
+## Smarter than a dial
+Convention packs per role, context rules that narrow automatically
+with plain-language reasons, one keyboard-first menu, and work cards
+(assigned, controlled, reviewed, approved, accepted, remembered)
+with hash-chained receipts. Pick a pack, set your ceiling, approve
+what matters. See docs/CONVENTIONS.md and demo/index.html.
 
 ## Licence
 MIT. Contributions: CONTRIBUTING.md. Security: SECURITY.md.
