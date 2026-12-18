@@ -1,8 +1,9 @@
 # Astral Desk offer shape (parameterized)
 
-Assessment, founding pilot, and support priced by the operator in
-config, tax stated in the fixed quote, 50/50 payment, free discovery
-call. Honest limits in every proposal: server-blind records, metadata
+Private AI assessment $750, advice and fit only. No pilot, setup fee,
+or support plan is offered until a built version is tested and Jeremy
+approves selling it. Tax stated in the fixed quote, 50/50 payment,
+free 20-minute discovery call. Honest limits in every proposal: server-blind records, metadata
 exists, client device compromise is out of scope, regulated health use
 needs its agreement first. Hardware at cost in the client name.
 
