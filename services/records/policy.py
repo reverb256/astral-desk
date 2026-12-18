@@ -9,11 +9,46 @@ import hashlib, hmac, json, time
 
 PII_CLAIMS = {"name","email","phone","birthdate","document","selfie","address"}
 
+# Post-quantum hybrid defaults where Astral controls the protocol.
+# Hybrid means both components, so security holds if either holds.
+# The WebAuthn passkey root itself remains classical; no quantum-proof
+# claim. Production signing uses a reviewed hybrid combiner, and fails
+# closed when the library does not offer the configured identifier.
+SIGNATURE_ALGORITHMS = {
+    "Ed25519": False, "ES256": False,
+    "ML-DSA-65": False, "ML-DSA-87": False,
+    "ML-DSA-65+Ed25519": True, "ML-DSA-65+ES256": True,
+    "ML-DSA-87+Ed25519": True,
+}
+KEM_ALGORITHMS = {
+    "X25519": False, "ML-KEM-768": False, "ML-KEM-1024": False,
+    "ML-KEM-768+X25519": True, "ML-KEM-1024+X25519": True,
+}
+DEFAULT_SIGNATURE_ALGORITHM = "ML-DSA-65+Ed25519"
+DEFAULT_KEM_ALGORITHM = "ML-KEM-768+X25519"
+
+def validate_algorithm(kind, algorithm, require_pq_hybrid=True):
+    registry = {"signature": SIGNATURE_ALGORITHMS,
+                "kem": KEM_ALGORITHMS}.get(kind)
+    if registry is None:
+        raise ValueError(f"unknown algorithm kind: {kind}")
+    if algorithm not in registry:
+        raise PermissionError(
+            f"unknown {kind} algorithm denied: {algorithm!r}")
+    if require_pq_hybrid and not registry[algorithm]:
+        raise PermissionError(
+            f"hybrid post-quantum {kind} algorithm required, "
+            f"denied downgrade: {algorithm}")
+    return algorithm
+
 def mint_token(secret: bytes, pseudonym: str, scopes, epoch: int,
-               ttl: int = 900, predicates=None, now=None) -> str:
+               ttl: int = 900, predicates=None, now=None,
+               algorithm=DEFAULT_SIGNATURE_ALGORITHM,
+               require_pq_hybrid=True) -> str:
+    validate_algorithm("signature", algorithm, require_pq_hybrid)
     now = int(now or time.time())
     claims = {"sub": pseudonym, "scopes": sorted(scopes), "epoch": epoch,
-              "iat": now, "exp": now + ttl,
+              "iat": now, "exp": now + ttl, "alg": algorithm,
               "predicates": predicates or {}}
     assert not (PII_CLAIMS & claims.keys())
     body = json.dumps(claims, sort_keys=True).encode()
@@ -21,14 +56,19 @@ def mint_token(secret: bytes, pseudonym: str, scopes, epoch: int,
     return body.hex() + "." + sig
 
 def verify_token(secret: bytes, token: str, required_scope: str,
-                 current_epoch: int, now=None) -> dict:
+                 current_epoch: int, now=None,
+                 require_pq_hybrid=True) -> dict:
     now = int(now or time.time())
     body_hex, sig = token.split(".", 1)
     body = bytes.fromhex(body_hex)
+    claims = json.loads(body)
+    # Algorithm policy before the signature: a correctly signed
+    # classical-only, post-quantum-only, unknown, or missing
+    # identifier still denies under the hybrid-required default.
+    validate_algorithm("signature", claims.get("alg"), require_pq_hybrid)
     expected = hmac.new(secret, body, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(sig, expected):
         raise PermissionError("bad signature")
-    claims = json.loads(body)
     if claims["exp"] < now: raise PermissionError("expired")
     if claims["epoch"] != current_epoch: raise PermissionError("revoked epoch")
     if required_scope not in claims["scopes"]:

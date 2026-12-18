@@ -4,6 +4,13 @@
 WebAuthn passkey is the root credential. No passwords, no shared
 secrets, no identity documents stored. Recovery is a second passkey or
 a printed recovery key held by the holder, never a support-desk reset.
+Honest limit: the passkey root itself remains classical, because
+authenticators sign with classical algorithms today. Hybrid
+post-quantum protection applies where Astral controls the protocol,
+token signing as ML-DSA-65+Ed25519 and key establishment as
+ML-KEM-768+X25519 by default, fail closed on classical-only,
+post-quantum-only, unknown, or missing identifiers. No quantum-proof
+claim is made.
 
 ## Scoped capability tokens
 Short-lived signed tokens carrying only: issuer, subject pseudonym

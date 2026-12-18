@@ -1,4 +1,10 @@
 -- Ciphertext-only record store. No personal plaintext columns exist.
+-- Key wrapping defaults to hybrid post-quantum ML-KEM-768+X25519 where
+-- Astral controls the protocol. Classical-only, post-quantum-only, and
+-- unknown wrapping identifiers are rejected by the check below under
+-- the hybrid-required default. No personal information in schema,
+-- logs, or backups. The passkey root itself remains classical; no
+-- quantum-proof claim.
 create table holders (
   pseudonym text primary key,
   epoch integer not null default 1,
@@ -18,6 +24,8 @@ create table wrapped_keys (
   record_id uuid not null references records(record_id),
   holder_pseudonym text not null,
   wrapped_key bytea not null,
+  kem_alg text not null default 'ML-KEM-768+X25519'
+    check (kem_alg in ('ML-KEM-768+X25519', 'ML-KEM-1024+X25519')),
   primary key (record_id, holder_pseudonym)
 );
 create table consent_ledger (
